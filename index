@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日阿德勒</title>
+<meta name="description" content="每天認識一點個體心理學：經典共鳴與原著深潛的阿德勒語錄卡片。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --bg:#F9F7F2; --sage:#5B7A67; --clay:#C87D55; --ink:#2F3A33; --mute:#7A837D; }
+  body { background:var(--bg); color:var(--ink); font-family:'Noto Sans TC',system-ui,sans-serif; }
+  .serif { font-family:'Noto Serif TC','Songti TC',serif; }
+  .chip { border:1px solid #DAD6CB; background:#fff; color:var(--mute); padding:.4rem .85rem; border-radius:999px; font-size:.85rem; cursor:pointer; transition:all .2s; }
+  .chip:hover { border-color:var(--sage); color:var(--sage); }
+  .chip.on { background:var(--sage); border-color:var(--sage); color:#fff; }
+  .chip.clay.on { background:var(--clay); border-color:var(--clay); }
+  .chip:focus-visible, .btn:focus-visible { outline:2px solid var(--clay); outline-offset:2px; }
+  .btn { display:inline-flex; align-items:center; gap:.4rem; padding:.6rem 1.1rem; border-radius:999px; font-size:.9rem; cursor:pointer; transition:all .2s; border:1px solid transparent; }
+  .btn-main { background:var(--sage); color:#fff; }
+  .btn-main:hover { background:#4B6856; }
+  .btn-line { background:#fff; border-color:#DAD6CB; color:var(--ink); }
+  .btn-line:hover { border-color:var(--sage); color:var(--sage); }
+  #cardBody { transition:opacity .35s ease, transform .35s ease; }
+  #cardBody.fade { opacity:0; transform:translateY(6px); }
+  .heart.on svg { fill:var(--clay); stroke:var(--clay); }
+  @media (prefers-reduced-motion: reduce) { #cardBody, .chip, .btn { transition:none; } }
+</style>
+</head>
+<body class="min-h-screen">
+<div class="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+  <!-- 頂部資訊列 -->
+  <header class="mb-6">
+    <div class="flex items-start justify-between gap-3">
+      <h1 class="serif text-3xl sm:text-4xl font-bold tracking-wide" style="color:var(--sage)">每日阿德勒</h1>
+      <span id="streak" class="shrink-0 mt-1 text-xs sm:text-sm px-3 py-1 rounded-full" style="background:#F6E3D8;color:#A65D38">已連續學習 1 天</span>
+    </div>
+    <p class="mt-2 text-sm sm:text-base" style="color:var(--mute)">50% 經典共鳴 × 50% 原著深潛，每天認識一點個體心理學</p>
+  </header>
+
+  <!-- 篩選器 -->
+  <section class="space-y-2 mb-6" aria-label="篩選">
+    <div id="catFilters" class="flex flex-wrap gap-2" role="group" aria-label="主題分類"></div>
+    <div id="lvFilters" class="flex flex-wrap gap-2" role="group" aria-label="學習深度"></div>
+  </section>
+
+  <div id="notice" class="hidden mb-4 text-xs rounded-lg px-3 py-2" style="background:#F6E3D8;color:#A65D38"></div>
+
+  <!-- 主卡片 -->
+  <main class="bg-white rounded-3xl p-5 sm:p-9" style="box-shadow:0 8px 30px rgba(60,70,60,.08)">
+    <div id="cardBody">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+        <div class="text-sm" style="color:var(--mute)">
+          <span id="mode" class="mr-2 font-medium" style="color:var(--sage)"></span>
+          <span id="cat"></span><span class="mx-1.5">/</span><span id="concept" class="font-medium" style="color:var(--ink)"></span>
+        </div>
+        <span id="level" class="text-xs font-medium px-3 py-1 rounded-full"></span>
+      </div>
+
+      <blockquote id="quote" class="serif text-xl sm:text-3xl leading-relaxed sm:leading-relaxed font-medium mb-8"></blockquote>
+
+      <section class="mb-6">
+        <h2 class="serif text-base font-bold mb-2" style="color:var(--sage)">心理學小科普</h2>
+        <p id="explanation" class="text-[15px] leading-8 text-stone-700"></p>
+      </section>
+
+      <section class="rounded-2xl p-4 sm:p-5" style="background:#EEF3EF;border:1px solid #D9E5DD">
+        <h2 class="serif text-base font-bold mb-1.5" style="color:var(--sage)">今日微行動</h2>
+        <p id="action" class="text-[15px] leading-7 text-stone-700"></p>
+      </section>
+    </div>
+
+    <div id="empty" class="hidden text-center py-16">
+      <p class="serif text-lg mb-2" style="color:var(--sage)">這個組合裡還沒有語錄</p>
+      <p class="text-sm" style="color:var(--mute)">換一個主題或學習深度試試看，或按下「全部」重新開始。</p>
+    </div>
+
+    <div id="actions" class="flex flex-wrap gap-2 mt-8 pt-6 border-t border-stone-100">
+      <button id="btnRandom" class="btn btn-main">隨機抽一則</button>
+      <button id="btnFav" class="btn btn-line heart" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.5 5c2 0 3.6 1.1 5.5 3.2C13.900 6.100 15.500 5 17.500 5 21 5 22.800 8.600 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg>
+        <span id="favTxt">收藏</span>
+      </button>
+      <button id="btnCopy" class="btn btn-line">複製語錄卡片</button>
+      <button id="btnList" class="btn btn-line ml-auto">我的收藏 (<span id="favCount">0</span>)</button>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs mt-8" style="color:var(--mute)">每天一則，慢慢讀，慢慢想。</footer>
+</div>
+
+<!-- 收藏彈窗 -->
+<div id="modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-6" style="background:rgba(47,58,51,.45)">
+  <div class="bg-white w-full sm:max-w-lg max-h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col" role="dialog" aria-modal="true" aria-label="我的收藏">
+    <div class="flex items-center justify-between px-6 pt-5 pb-3">
+      <h2 class="serif text-lg font-bold" style="color:var(--sage)">我的收藏</h2>
+      <button id="btnClose" class="btn btn-line !py-1.5">關閉</button>
+    </div>
+    <ul id="favList" class="overflow-y-auto px-6 pb-6 space-y-3"></ul>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed left-1/2 bottom-8 z-50 -translate-x-1/2 px-5 py-2.5 rounded-full text-sm text-white opacity-0 pointer-events-none transition-opacity duration-300" style="background:var(--sage)" role="status"></div>
+
+<script>
+(() => {
+  // ---------- Fallback 資料（file:// 無法讀取 JSON 時使用） ----------
+  const FALLBACK = [
+    { id:1, level:"經典入門", category:"人際關係", concept:"課題分離",
+      quote:"別人如何評價你，那是別人的課題，不是你的課題。你能做的，只有誠實地過自己的人生，而不是替他人的期待買單。",
+      explanation:"你精心準備了簡報，主管卻面無表情，你整晚反覆揣測是不是自己做得不好。其實你的課題是把簡報做好，主管如何感受、如何評價，是他自己的課題。把兩者混在一起，就會把別人的情緒當成自己的責任，持續耗損精力卻無法改變任何結果。",
+      action:"今天感到被評價壓住時，在心裡畫一條線：「這件事的最終決定權屬於誰？」只處理屬於你的那一半，另一半刻意放手。" },
+    { id:2, level:"原著深潛", category:"生命腳本", concept:"早期記憶",
+      quote:"記憶不是客觀的錄影帶。人從無數往事中，只挑出符合自己生活風格的那幾幕，反覆播放給自己看。",
+      explanation:"兩個兄弟回憶同一個童年，一人記得「爸媽總是吵架，世界不安全」，另一人記得「我學會自己解決問題」。被留下來的記憶，其實是在替現在的信念作證。從你最愛重播的畫面，可以讀出你替世界寫了什麼劇本。",
+      action:"回想一個最早的童年場景，寫三行：發生什麼、你的感受、你得到的結論。再問：這個結論，今天還在影響我嗎？" }
+  ];
+
+  const CATS = ["全部","人際關係","自我價值","焦慮內耗","生命腳本"];
+  const LVS  = ["全部難度","經典入門","原著深潛"];
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+    set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+
+  let quotes = [], cat = "全部", lv = "全部難度", current = null, favs = store.get("adler_favs", []);
+
+  // ---------- 日期 / 連續天數 ----------
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  function updateStreak(){
+    const today = new Date(), y = new Date(); y.setDate(today.getDate()-1);
+    let s = store.get("adler_streak", { last:null, count:0 });
+    if (s.last !== ymd(today)) {
+      s = { last: ymd(today), count: s.last === ymd(y) ? s.count + 1 : 1 };
+      store.set("adler_streak", s);
+    }
+    $("streak").textContent = "已連續學習 " + Math.max(1, s.count) + " 天";
+  }
+  function dayIndex(){
+    const t = new Date();
+    return Math.floor(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 86400000);
+  }
+
+  // ---------- 篩選 ----------
+  const filtered = () => quotes.filter(q => (cat === "全部" || q.category === cat) && (lv === "全部難度" || q.level === lv));
+
+  function renderChips(){
+    $("catFilters").innerHTML = ""; $("lvFilters").innerHTML = "";
+    CATS.forEach(c => $("catFilters").appendChild(chip(c, c === cat, "", () => { cat = c; onFilter(); })));
+    LVS.forEach(l => $("lvFilters").appendChild(chip(l, l === lv, l === "原著深潛" ? "clay" : "", () => { lv = l; onFilter(); })));
+  }
+  function chip(label, on, extra, fn){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip " + extra + (on ? " on" : ""); b.textContent = label;
+    b.setAttribute("aria-pressed", on); b.onclick = fn; return b;
+  }
+  function onFilter(){ renderChips(); show(pickDaily(), "今日推薦"); }
+
+  // ---------- 選卡 ----------
+  function pickDaily(){ const l = filtered(); return l.length ? l[dayIndex() % l.length] : null; }
+  function pickRandom(){
+    const l = filtered(); if (!l.length) return null;
+    const pool = l.length > 1 && current ? l.filter(q => q.id !== current.id) : l;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // ---------- 渲染 ----------
+  function paint(q, mode){
+    current = q;
+    const has = !!q;
+    $("cardBody").classList.toggle("hidden", !has);
+    $("empty").classList.toggle("hidden", has);
+    $("btnFav").classList.toggle("hidden", !has);
+    $("btnCopy").classList.toggle("hidden", !has);
+    $("btnRandom").classList.toggle("hidden", !has);
+    if (!has) return;
+    $("mode").textContent = mode;
+    $("cat").textContent = q.category;
+    $("concept").textContent = q.concept;
+    $("quote").textContent = q.quote;
+    $("explanation").textContent = q.explanation;
+    $("action").textContent = q.action;
+    const lvEl = $("level"), deep = q.level === "原著深潛";
+    lvEl.textContent = deep ? "原著深潛 ✦" : "經典入門";
+    lvEl.style.background = deep ? "#F6E3D8" : "#E3ECE6";
+    lvEl.style.color = deep ? "#A65D38" : "#3F5E4C";
+    syncFav();
+  }
+  function show(q, mode){
+    const body = $("cardBody");
+    if (!q || body.classList.contains("hidden")) { paint(q, mode); body.classList.remove("fade"); return; }
+    body.classList.add("fade");
+    setTimeout(() => { paint(q, mode); requestAnimationFrame(() => body.classList.remove("fade")); }, 300);
+  }
+
+  // ---------- 收藏 ----------
+  function syncFav(){
+    const on = current && favs.includes(current.id);
+    $("btnFav").classList.toggle("on", !!on);
+    $("btnFav").setAttribute("aria-pressed", !!on);
+    $("favTxt").textContent = on ? "已收藏" : "收藏";
+    $("favCount").textContent = favs.length;
+  }
+  function toggleFav(id){
+    favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+    store.set("adler_favs", favs); syncFav();
+  }
+  function openList(){
+    const ul = $("favList"); ul.innerHTML = "";
+    const items = favs.map(id => quotes.find(q => q.id === id)).filter(Boolean);
+    if (!items.length) {
+      ul.innerHTML = '<li class="text-sm text-center py-10" style="color:#7A837D">還沒有收藏。看到有感覺的語錄，按下愛心就會存在這裡。</li>';
+    }
+    items.forEach(q => {
+      const li = document.createElement("li");
+      li.className = "rounded-2xl p-4 border border-stone-100";
+      li.style.background = "#FBFAF7";
+      const c = document.createElement("div"); c.className = "text-xs mb-1.5"; c.style.color = "#7A837D"; c.textContent = q.category + " / " + q.concept;
+      const t = document.createElement("p"); t.className = "serif text-[15px] leading-7 mb-3"; t.textContent = q.quote;
+      const row = document.createElement("div"); row.className = "flex gap-2";
+      const go = document.createElement("button"); go.className = "btn btn-main !py-1.5 !text-xs"; go.textContent = "閱讀";
+      go.onclick = () => { cat = "全部"; lv = "全部難度"; renderChips(); closeList(); show(q, "我的收藏"); window.scrollTo({ top:0, behavior:"smooth" }); };
+      const rm = document.createElement("button"); rm.className = "btn btn-line !py-1.5 !text-xs"; rm.textContent = "移除收藏";
+      rm.onclick = () => { toggleFav(q.id); openList(); };
+      row.append(go, rm); li.append(c, t, row); ul.appendChild(li);
+    });
+    $("modal").classList.remove("hidden");
+  }
+  function closeList(){ $("modal").classList.add("hidden"); }
+
+  // ---------- 複製 / Toast ----------
+  let tt;
+  function toast(msg){
+    const t = $("toast"); t.textContent = msg; t.style.opacity = 1;
+    clearTimeout(tt); tt = setTimeout(() => t.style.opacity = 0, 1800);
+  }
+  async function copyCard(){
+    if (!current) return;
+    const txt = "【今日阿德勒｜" + current.concept + "】\n" + current.quote + "\n\n心理學小科普：\n" + current.explanation + "\n\n今日微行動：\n" + current.action;
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = 0;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+    toast("已複製到剪貼簿！");
+  }
+
+  // ---------- 載入資料 ----------
+  async function load(){
+    try {
+      const r = await fetch("quotes.json", { cache:"no-cache" });
+      if (!r.ok) throw new Error(r.status);
+      const data = await r.json();
+      if (!Array.isArray(data) || !data.length) throw new Error("empty");
+      quotes = data;
+    } catch (e) {
+      quotes = FALLBACK;
+      const n = $("notice");
+      n.textContent = "目前無法讀取 quotes.json，已顯示 2 則內建範例。部署到 Vercel 或用本機伺服器開啟即可載入完整 20 則。";
+      n.classList.remove("hidden");
+    }
+    favs = favs.filter(id => quotes.some(q => q.id === id));
+    renderChips();
+    paint(pickDaily(), "今日推薦");
+  }
+
+  // ---------- 事件 ----------
+  $("btnRandom").onclick = () => show(pickRandom(), "隨機抽卡");
+  $("btnFav").onclick = () => current && toggleFav(current.id);
+  $("btnCopy").onclick = copyCard;
+  $("btnList").onclick = openList;
+  $("btnClose").onclick = closeList;
+  $("modal").onclick = e => { if (e.target === $("modal")) closeList(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeList(); });
+
+  updateStreak();
+  syncFav();
+  load();
+})();
+</script>
+</body>
+</html>
