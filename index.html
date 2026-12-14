@@ -26,6 +26,10 @@
   #cardBody { transition:opacity .35s ease, transform .35s ease; }
   #cardBody.fade { opacity:0; transform:translateY(6px); }
   .heart.on svg { fill:var(--clay); stroke:var(--clay); }
+  .speak { flex:none; width:30px; height:30px; border-radius:999px; border:1px solid #DAD6CB; background:#fff; color:var(--sage); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:all .2s; }
+  .speak:hover, .speak.playing { background:var(--sage); color:#fff; border-color:var(--sage); }
+  .speak:focus-visible { outline:2px solid var(--clay); outline-offset:2px; }
+  .story-box { border-left:3px solid var(--clay); background:#FBF6F1; padding:.9rem 1.1rem; border-radius:0 14px 14px 0; }
   @media (prefers-reduced-motion: reduce) { #cardBody, .chip, .btn { transition:none; } }
 </style>
 </head>
@@ -60,10 +64,21 @@
         <span id="level" class="text-xs font-medium px-3 py-1 rounded-full"></span>
       </div>
 
-      <blockquote id="quote" class="serif text-xl sm:text-3xl leading-relaxed sm:leading-relaxed font-medium mb-8"></blockquote>
+      <blockquote id="quote" class="serif text-xl sm:text-3xl leading-relaxed sm:leading-relaxed font-medium mb-4"></blockquote>
+      <div id="enWrap" class="flex items-start gap-2.5 mb-8">
+        <p id="enQuote" class="serif italic text-sm sm:text-[15px] leading-relaxed" style="color:#8A8F89"></p>
+        <button id="btnSpeak" type="button" class="speak" aria-label="朗讀英文" title="朗讀英文">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.500 5.500a9 9 0 0 1 0 13"/></svg>
+        </button>
+      </div>
+
+      <section id="storyWrap" class="mb-7">
+        <h2 class="serif text-base font-bold mb-2.5" style="color:var(--clay)">📖 生活故事窗</h2>
+        <blockquote id="story" class="story-box text-[15px] leading-8 text-stone-700"></blockquote>
+      </section>
 
       <section class="mb-6">
-        <h2 class="serif text-base font-bold mb-2" style="color:var(--sage)">心理學小科普</h2>
+        <h2 class="serif text-base font-bold mb-2" style="color:var(--sage)">💡 一句話看懂原理</h2>
         <p id="explanation" class="text-[15px] leading-8 text-stone-700"></p>
       </section>
 
@@ -111,13 +126,17 @@
   // ---------- Fallback 資料（file:// 無法讀取 JSON 時使用） ----------
   const FALLBACK = [
     { id:1, level:"經典入門", category:"人際關係", concept:"課題分離",
-      quote:"別人如何評價你，那是別人的課題，不是你的課題。你能做的，只有誠實地過自己的人生，而不是替他人的期待買單。",
-      explanation:"你精心準備了簡報，主管卻面無表情，你整晚反覆揣測是不是自己做得不好。其實你的課題是把簡報做好，主管如何感受、如何評價，是他自己的課題。把兩者混在一起，就會把別人的情緒當成自己的責任，持續耗損精力卻無法改變任何結果。",
-      action:"今天感到被評價壓住時，在心裡畫一條線：「這件事的最終決定權屬於誰？」只處理屬於你的那一半，另一半刻意放手。" },
-    { id:2, level:"原著深潛", category:"生命腳本", concept:"早期記憶",
-      quote:"記憶不是客觀的錄影帶。人從無數往事中，只挑出符合自己生活風格的那幾幕，反覆播放給自己看。",
-      explanation:"兩個兄弟回憶同一個童年，一人記得「爸媽總是吵架，世界不安全」，另一人記得「我學會自己解決問題」。被留下來的記憶，其實是在替現在的信念作證。從你最愛重播的畫面，可以讀出你替世界寫了什麼劇本。",
-      action:"回想一個最早的童年場景，寫三行：發生什麼、你的感受、你得到的結論。再問：這個結論，今天還在影響我嗎？" }
+      quote:"別人怎麼想你，是他們的課題。你可以被誤會、被討厭，然後繼續做自己。",
+      en_quote:"Freedom is being disliked by other people.",
+      story:"小晴花了三天做簡報，開完會主管只淡淡說了句「嗯」。她回家後反覆回想：是不是哪裡講錯了？要不要補寄修正版？同事阿凱的簡報同樣被冷處理，他只確認自己該講的都講清楚了，就去吃飯。一樣的冷淡，小晴失眠一整晚，阿凱睡得很香。",
+      explanation:"簡報做得好不好，是你能負責的；主管開不開心，是他自己的事。小晴把兩件事綁在一起，才會替別人的情緒買單。分開之後，你只需要問：我該做的做了沒？做了，就可以收工。",
+      action:"今天心裡冒出「他會不會覺得我……」時，問自己：這是我能決定的，還是他的決定？只處理前者。" },
+    { id:4, level:"原著深潛", category:"生命腳本", concept:"早期記憶",
+      quote:"你記得的童年不是監視器畫面，而是你替自己挑出來的幾幕劇情。",
+      en_quote:"There are no chance memories: out of the incalculable number of impressions which an individual receives, he chooses to remember only those which he considers, however dimly, to have a bearing on his situation.",
+      story:"兄弟倆聊起小時候。哥哥說：「我最記得爸媽吵架那天，我躲進衣櫃，覺得世界很危險。」弟弟說：「我記得那天我自己煮了泡麵，覺得靠自己就行。」同一個家、同一個夜晚。哥哥長大後凡事謹慎防備，弟弟則習慣獨立扛事。留下來的記憶，像各自的人生說明書。",
+      explanation:"人一輩子經歷成千上萬件事，會反覆想起的只有少數幾件，因為它們最符合你現在對世界的看法。所以你最愛重播的畫面，常常是在透露你對自己和世界的結論，而不只是過去的事實。",
+      action:"回想你最早的一個童年畫面，寫下：發生了什麼、我當時的感覺、我得到的結論。再問：這個結論還適用現在嗎？" }
   ];
 
   const CATS = ["全部","人際關係","自我價值","焦慮內耗","生命腳本"];
@@ -184,6 +203,11 @@
     $("concept").textContent = q.concept;
     $("quote").textContent = q.quote;
     $("explanation").textContent = q.explanation;
+    $("enQuote").textContent = q.en_quote || "";
+    $("enWrap").classList.toggle("hidden", !q.en_quote);
+    $("story").textContent = q.story || "";
+    $("storyWrap").classList.toggle("hidden", !q.story);
+    stopSpeak();
     $("action").textContent = q.action;
     const lvEl = $("level"), deep = q.level === "原著深潛";
     lvEl.textContent = deep ? "原著深潛 ✦" : "經典入門";
@@ -233,6 +257,24 @@
   }
   function closeList(){ $("modal").classList.add("hidden"); }
 
+  // ---------- 朗讀英文 ----------
+  const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  function stopSpeak(){
+    if (canSpeak) speechSynthesis.cancel();
+    $("btnSpeak").classList.remove("playing");
+  }
+  function speak(){
+    if (!current || !current.en_quote) return;
+    if (!canSpeak) { toast("此瀏覽器不支援朗讀"); return; }
+    if ($("btnSpeak").classList.contains("playing")) { stopSpeak(); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(current.en_quote);
+    u.lang = "en-US"; u.rate = 0.9;
+    u.onend = u.onerror = () => $("btnSpeak").classList.remove("playing");
+    $("btnSpeak").classList.add("playing");
+    speechSynthesis.speak(u);
+  }
+
   // ---------- 複製 / Toast ----------
   let tt;
   function toast(msg){
@@ -241,7 +283,14 @@
   }
   async function copyCard(){
     if (!current) return;
-    const txt = "【今日阿德勒｜" + current.concept + "】\n" + current.quote + "\n\n心理學小科普：\n" + current.explanation + "\n\n今日微行動：\n" + current.action;
+    const c = current;
+    const txt = [
+      "【今日阿德勒｜" + c.concept + "】",
+      c.quote + (c.en_quote ? "\n" + c.en_quote : ""),
+      c.story ? "📖 生活故事窗\n" + c.story : "",
+      "💡 一句話看懂原理\n" + c.explanation,
+      "✅ 今日微行動\n" + c.action
+    ].filter(Boolean).join("\n\n");
     try { await navigator.clipboard.writeText(txt); }
     catch (e) {
       const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = 0;
@@ -275,6 +324,8 @@
   $("btnRandom").onclick = () => show(pickRandom(), "隨機抽卡");
   $("btnFav").onclick = () => current && toggleFav(current.id);
   $("btnCopy").onclick = copyCard;
+  $("btnSpeak").onclick = speak;
+  if (!canSpeak) $("btnSpeak").classList.add("hidden");
   $("btnList").onclick = openList;
   $("btnClose").onclick = closeList;
   $("modal").onclick = e => { if (e.target === $("modal")) closeList(); };
